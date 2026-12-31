@@ -1,6 +1,6 @@
 use crate::{decorate_for_target, Context};
 use shopify_function_wasm_api_core::{
-    read::{ErrorCode, NanBox, Val, ValueRef as NanBoxValueRef},
+    read::{ErrorCode, NanBox, Scope, Val, ValueRef as NanBoxValueRef},
     InternedStringId,
 };
 
@@ -25,8 +25,8 @@ decorate_for_target! {
         len: usize,
     ) -> Val {
         Context::with(|context| {
-            match NanBox::from_bits(scope).try_decode() {
-                Ok(NanBoxValueRef::Object { ptr: obj_ptr, .. }) => {
+            match NanBox::from_bits(scope).try_decode_scope() {
+                Some(Scope::Object { ptr: obj_ptr }) => {
                     let query = unsafe { std::slice::from_raw_parts(ptr as *const u8, len) };
                     let value = match Node::mut_from_raw(obj_ptr as _) {
                         Ok(value) => value,
@@ -40,8 +40,8 @@ decorate_for_target! {
                         )
                         .to_bits()
                 }
-                Ok(_) => NanBox::error(ErrorCode::NotAnObject).to_bits(),
-                Err(_) => NanBox::error(ErrorCode::DecodeError).to_bits(),
+                Some(_) => NanBox::error(ErrorCode::NotAnObject).to_bits(),
+                None => NanBox::error(ErrorCode::DecodeError).to_bits(),
             }
         })
     }
@@ -53,8 +53,8 @@ decorate_for_target! {
         interned_string_id: InternedStringId,
     ) -> Val {
         Context::with(|context| {
-            match NanBox::from_bits(scope).try_decode() {
-                Ok(NanBoxValueRef::Object { ptr: obj_ptr, .. }) => {
+            match NanBox::from_bits(scope).try_decode_scope() {
+                Some(Scope::Object { ptr: obj_ptr }) => {
                     let query = context.string_interner.get(interned_string_id);
                     let value = match Node::mut_from_raw(obj_ptr as _) {
                         Ok(value) => value,
@@ -68,8 +68,8 @@ decorate_for_target! {
                         )
                         .to_bits()
                 }
-                Ok(_) => NanBox::error(ErrorCode::NotAnObject).to_bits(),
-                Err(_) => NanBox::error(ErrorCode::DecodeError).to_bits(),
+                Some(_) => NanBox::error(ErrorCode::NotAnObject).to_bits(),
+                None => NanBox::error(ErrorCode::DecodeError).to_bits(),
             }
         })
     }
@@ -81,8 +81,8 @@ decorate_for_target! {
         index: usize,
     ) -> Val {
         Context::with(|context| {
-            match NanBox::from_bits(scope).try_decode() {
-                Ok(NanBoxValueRef::Array { ptr, .. } | NanBoxValueRef::Object { ptr, .. }) => {
+            match NanBox::from_bits(scope).try_decode_scope() {
+                Some(Scope::Array { ptr } | Scope::Object { ptr }) => {
                     let value = match Node::mut_from_raw(ptr as _) {
                         Ok(value) => value,
                         Err(e) => return NanBox::error(e).to_bits(),
@@ -95,8 +95,8 @@ decorate_for_target! {
                         )
                         .to_bits()
                 }
-                Ok(_) => NanBox::error(ErrorCode::NotIndexable).to_bits(),
-                Err(_) => NanBox::error(ErrorCode::ReadError).to_bits(),
+                Some(_) => NanBox::error(ErrorCode::NotIndexable).to_bits(),
+                None => NanBox::error(ErrorCode::ReadError).to_bits(),
             }
         })
     }
@@ -108,8 +108,8 @@ decorate_for_target! {
         index: usize,
     ) -> Val {
         Context::with(|context| {
-            match NanBox::from_bits(scope).try_decode() {
-                Ok(NanBoxValueRef::Object { ptr, .. }) => {
+            match NanBox::from_bits(scope).try_decode_scope() {
+                Some(Scope::Object { ptr }) => {
                     let value = match Node::mut_from_raw(ptr as _) {
                         Ok(value) => value,
                         Err(e) => return NanBox::error(e).to_bits(),
@@ -122,8 +122,8 @@ decorate_for_target! {
                         )
                         .to_bits()
                 }
-                Ok(_) => NanBox::error(ErrorCode::NotAnObject).to_bits(),
-                Err(_) => NanBox::error(ErrorCode::ReadError).to_bits(),
+                Some(_) => NanBox::error(ErrorCode::NotAnObject).to_bits(),
+                None => NanBox::error(ErrorCode::ReadError).to_bits(),
             }
         })
     }

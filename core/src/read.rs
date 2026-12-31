@@ -159,6 +159,23 @@ impl NanBox {
         }
     }
 
+    /// Decodes only the values that have elements, or returns `None` if the tag is unknown.
+    ///
+    /// This runs for every value that is read from an object or array, where building the result
+    /// of [`Self::try_decode`] costs a good part of the read.
+    #[inline]
+    pub fn try_decode_scope(&self) -> Option<Scope> {
+        if self.0 & Self::NAN_MASK != Self::NAN_MASK {
+            return Some(Scope::Other);
+        }
+        let ptr = (self.0 & Self::POINTER_MASK) as usize;
+        match Tag::from_repr(((self.0 & Self::TAG_MASK) >> Self::VALUE_SIZE) as u8)? {
+            Tag::Object => Some(Scope::Object { ptr }),
+            Tag::Array => Some(Scope::Array { ptr }),
+            _ => Some(Scope::Other),
+        }
+    }
+
     fn tag(&self) -> Result<Tag, Box<dyn Error>> {
         let tag = (self.0 & Self::PAYLOAD_MASK) >> Self::VALUE_SIZE;
         Tag::from_val(tag)
@@ -181,6 +198,19 @@ pub enum ValueRef {
     Object { ptr: usize, len: usize },
     Array { ptr: usize, len: usize },
     Error(ErrorCode),
+}
+
+/// A NaN-boxed value, as far as reading its elements goes.
+#[derive(Debug, PartialEq)]
+pub enum Scope {
+    Object {
+        ptr: usize,
+    },
+    Array {
+        ptr: usize,
+    },
+    /// Any value without elements.
+    Other,
 }
 
 #[derive(Debug, Clone, Copy, strum::EnumIter, strum::FromRepr)]
@@ -354,5 +384,43 @@ mod tests {
             let value_ref = error.try_decode().unwrap();
             assert_eq!(value_ref, ValueRef::Error(code));
         });
+    }
+
+    #[test]
+    fn test_scope_of_objects_and_arrays() {
+        let ptr = 0x12345678;
+        for len in [0, 10, NanBox::MAX_VALUE_LENGTH, usize::MAX] {
+            let scope = NanBox::obj(ptr, len).try_decode_scope();
+            assert_eq!(scope, Some(Scope::Object { ptr }));
+            let scope = NanBox::array(ptr, len).try_decode_scope();
+            assert_eq!(scope, Some(Scope::Array { ptr }));
+        }
+    }
+
+    #[test]
+    fn test_scope_of_other_values() {
+        let values = [
+            NanBox::null(),
+            NanBox::bool(true),
+            NanBox::string(1, 2),
+            NanBox::number(0.0),
+            NanBox::number(f64::MIN),
+            NanBox::number(f64::MAX),
+            NanBox::error(ErrorCode::ReadError),
+        ];
+        for value in values {
+            assert_eq!(value.try_decode_scope(), Some(Scope::Other), "{value:?}");
+        }
+    }
+
+    #[test]
+    fn test_scope_of_an_unknown_tag() {
+        for tag in 0..=NanBox::MAX_TAG_VALUE {
+            let value = NanBox(NanBox::NAN_MASK | ((tag as Val) << NanBox::VALUE_SIZE));
+            assert_eq!(
+                value.try_decode_scope().is_none(),
+                Tag::from_repr(tag).is_none()
+            );
+        }
     }
 }

@@ -330,7 +330,7 @@ fn test_fuel_consumption_within_threshold() -> Result<()> {
     let (_, _, wasm_api_fuel) = run_example("cart-checkout-validation-wasm-api", wasm_api_input)?;
     eprintln!("WASM API fuel: {}", wasm_api_fuel);
     // Using a target fuel value as reference similar to the Javy example
-    assert_fuel_consumed_within_threshold(5956, wasm_api_fuel);
+    assert_fuel_consumed_within_threshold(5564, wasm_api_fuel);
     Ok(())
 }
 
@@ -345,7 +345,7 @@ fn test_benchmark_with_input() -> Result<()> {
     let wasm_api_input = prepare_wasm_api_input(input.clone())?;
     let (_, _, wasm_api_fuel) = run_example("cart-checkout-validation-wasm-api", wasm_api_input)?;
 
-    assert_fuel_consumed_within_threshold(5_956, wasm_api_fuel);
+    assert_fuel_consumed_within_threshold(5_564, wasm_api_fuel);
 
     Ok(())
 }
@@ -361,7 +361,7 @@ fn test_benchmark_with_input_early_exit() -> Result<()> {
     let wasm_api_input = prepare_wasm_api_input(input.clone())?;
     let (_, _, wasm_api_fuel) = run_example("cart-checkout-validation-wasm-api", wasm_api_input)?;
 
-    assert_fuel_consumed_within_threshold(7_221, wasm_api_fuel);
+    assert_fuel_consumed_within_threshold(6_960, wasm_api_fuel);
 
     Ok(())
 }
