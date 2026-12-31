@@ -1811,7 +1811,6 @@ name = "shopify_function_provider"
 version = "2.0.1"
 dependencies = [
  "bumpalo",
- "paste",
  "rmp",
  "rmp-serde",
  "serde_json",

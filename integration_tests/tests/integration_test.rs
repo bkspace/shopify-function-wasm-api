@@ -330,7 +330,7 @@ fn test_fuel_consumption_within_threshold() -> Result<()> {
     let (_, _, wasm_api_fuel) = run_example("cart-checkout-validation-wasm-api", wasm_api_input)?;
     eprintln!("WASM API fuel: {}", wasm_api_fuel);
     // Using a target fuel value as reference similar to the Javy example
-    assert_fuel_consumed_within_threshold(9637, wasm_api_fuel);
+    assert_fuel_consumed_within_threshold(5956, wasm_api_fuel);
     Ok(())
 }
 
@@ -345,7 +345,7 @@ fn test_benchmark_with_input() -> Result<()> {
     let wasm_api_input = prepare_wasm_api_input(input.clone())?;
     let (_, _, wasm_api_fuel) = run_example("cart-checkout-validation-wasm-api", wasm_api_input)?;
 
-    assert_fuel_consumed_within_threshold(9_637, wasm_api_fuel);
+    assert_fuel_consumed_within_threshold(5_956, wasm_api_fuel);
 
     Ok(())
 }
@@ -361,7 +361,7 @@ fn test_benchmark_with_input_early_exit() -> Result<()> {
     let wasm_api_input = prepare_wasm_api_input(input.clone())?;
     let (_, _, wasm_api_fuel) = run_example("cart-checkout-validation-wasm-api", wasm_api_input)?;
 
-    assert_fuel_consumed_within_threshold(9_017, wasm_api_fuel);
+    assert_fuel_consumed_within_threshold(7_221, wasm_api_fuel);
 
     Ok(())
 }
@@ -386,17 +386,17 @@ fn test_log_len() -> Result<()> {
         Ok(run_example("log-len", prepare_wasm_api_input(serde_json::json!(len))?)?.2)
     };
     let fuel = run(1)?;
-    assert_fuel_consumed_within_threshold(744, fuel);
+    assert_fuel_consumed_within_threshold(120, fuel);
     let fuel = run(500)?;
-    assert_fuel_consumed_within_threshold(2_750, fuel);
+    assert_fuel_consumed_within_threshold(2_113, fuel);
     let fuel = run(1_000)?;
-    assert_fuel_consumed_within_threshold(4_375, fuel);
+    assert_fuel_consumed_within_threshold(3_738, fuel);
     let fuel = run(5_000)?;
-    assert_fuel_consumed_within_threshold(17_411, fuel);
+    assert_fuel_consumed_within_threshold(16_774, fuel);
     let fuel = run(10_000)?;
-    assert_fuel_consumed_within_threshold(33_706, fuel);
+    assert_fuel_consumed_within_threshold(33_069, fuel);
     let fuel = run(100_000)?;
-    assert_fuel_consumed_within_threshold(327_055, fuel);
+    assert_fuel_consumed_within_threshold(326_381, fuel);
     Ok(())
 }
 
